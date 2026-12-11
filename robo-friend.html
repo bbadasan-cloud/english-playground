@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Robo Friend 영어 친구</title>
+<meta name="claude:search" content="초등학생용 영어 회화 연습 앱. 로봇 얼굴 친구가 영어로 질문하고 학생이 음성이나 글자로 대답한다. 학년과 레벨(1~10)을 고르고 인사, 날씨, 음식 등 상황을 선택하며 레벨업한다. 영어 말하기 챗봇, 영어 대화 로봇.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eaf4ff;--cd:#fff;--tx:#1d2b45;--ac:#3b82f6;--ok:#16a34a;--bd:#c9dcf7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--cd:#1e293b;--tx:#e8eefc;--bd:#33415c}}
+:root[data-theme="dark"]{--bg:#0f172a;--cd:#1e293b;--tx:#e8eefc;--bd:#33415c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:12px}.cd{background:var(--cd);border:2px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:10px}
+h1{font-size:22px;margin:4px 0 10px;text-align:center}label{display:block;font-weight:700;margin:8px 0 3px;font-size:14px}
+input,select{width:100%;padding:10px;border-radius:10px;border:2px solid var(--bd);background:var(--cd);color:var(--tx);font-size:16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 12px;background:var(--ac);color:#fff;font-weight:700}
+button.g{background:var(--cd);color:var(--tx);border:2px solid var(--bd)}
+.ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ch button{font-size:14px;padding:8px 10px}.ch button.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+#big{width:100%;font-size:20px;margin-top:12px;padding:14px}.hide{display:none!important}
+#top{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}#bar{flex:1;height:10px;background:var(--bd);border-radius:6px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+svg{display:block;margin:0 auto;width:170px;height:auto}.eye{transform-box:fill-box;transform-origin:center;animation:bl 4s infinite}@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+#mouth{transform-box:fill-box;transform-origin:center}.talk #mouth{animation:tk .22s infinite alternate}@keyframes tk{from{transform:scaleY(.4)}to{transform:scaleY(2.2)}}
+.happy svg{animation:hp .5s 2}@keyframes hp{50%{transform:translateY(-12px) rotate(3deg)}}.listen .eye{fill:#ffd166}
+#rb{font-size:21px;font-weight:700;text-align:center;line-height:1.35}#ko{font-size:14px;opacity:.75;text-align:center;margin-top:2px}
+#sc{font-size:48px;text-align:center;min-height:60px;word-break:break-all;animation:pop .6s}@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+#hint{text-align:center;color:var(--ok);font-weight:700;min-height:22px}#me{text-align:center;min-height:24px;opacity:.9}
+#tb{text-align:center;font-size:13px;font-weight:700;color:var(--ac);min-height:18px;margin-top:6px}.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}.row button{flex:1 1 90px}
+#lu{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:34px;font-weight:800;background:rgba(0,0,0,.55);color:#fff;text-align:center;z-index:9}
+</style></head><body><div class="w">
+
+<div id="setup">
+<h1>🤖 Robo Friend 영어 친구</h1>
+<div class="cd">
+<label>이름</label><input id="nm" placeholder="예: 김하늘">
+<label>반 (학년은 아래에서 선택)</label><input id="cl" placeholder="예: 3반">
+<label>학년 (선택한 학년 아래 학년 내용도 함께 나와요)</label>
+<select id="gr"><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6" selected>6학년</option></select>
+<label>레벨 (3학년 6 · 4학년 8 · 5학년 10 · 6학년 12레벨, 잘하면 자동으로 올라가요)</label><select id="lv"></select>
+<label>대화 상황 고르기</label><div class="ch" id="tp"></div>
+<label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:10px"><input type="checkbox" id="flow" checked style="width:auto"> 대화가 자연스럽게 다음 주제로 이어지게 하기</label><button id="big">▶ 대화 시작!</button>
+</div></div>
+
+<div id="chat" class="hide">
+<div class="cd"><div id="top"><span id="who"></span><div id="bar"><i></i></div><span id="lvl"></span><button class="g" id="back" title="대화 멈추기">⏹ 멈추기</button></div></div>
+<div class="cd" id="stage">
+<svg viewBox="0 0 200 170"><line x1="100" y1="8" x2="100" y2="28" stroke="#6b8fd6" stroke-width="5"/><circle cx="100" cy="8" r="7" fill="#ff6b6b"/>
+<rect x="20" y="26" width="160" height="130" rx="34" fill="#8ab4ff"/><rect x="38" y="44" width="124" height="94" rx="22" fill="#10203d"/>
+<circle class="eye" cx="78" cy="82" r="11" fill="#7ef9ff"/><circle class="eye" cx="122" cy="82" r="11" fill="#7ef9ff"/>
+<circle cx="62" cy="104" r="6" fill="#ff9ecb" opacity=".6"/><circle cx="138" cy="104" r="6" fill="#ff9ecb" opacity=".6"/>
+<rect id="mouth" x="80" y="108" width="40" height="8" rx="4" fill="#7ef9ff"/></svg>
+<div id="tb"></div><div id="rb"></div><div id="ko"></div><div id="sc"></div><div id="hint"></div><div class="ch" id="chips" style="justify-content:center"></div><div id="me"></div>
+<div class="row"><button id="mic">🎤 영어로 말하기</button><button id="kmic" class="g">🇰🇷 한국어로 말하기</button></div>
+<div class="row"><button class="g" id="rep">🔊 다시 듣기</button><button class="g" id="hb">💡 힌트</button><button class="g" id="idk">🤔 모르겠어요</button></div>
+<div class="row"><input id="tx" placeholder="⌨️ 글자로 대답하기" style="flex:3 1 160px"><button id="send" style="flex:1 1 60px">보내기</button></div>
+<div class="row"><button id="nx" class="hide" style="flex:1 1 100%;background:var(--ok);font-size:18px;padding:14px">다음 문제로 ▶</button></div>
+</div></div>
+</div><div id="lu"></div>
+<script>
+const $=id=>document.getElementById(id),D=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],M=["January","February","March","April","May","June","July","August","September","October","November","December"],NW="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
+const T={hello:["👋","인사"],me:["🙋","나 소개"],date:["📅","날짜·생일"],weather:["⛅","날씨"],feel:["😊","기분"],num:["🔢","숫자"],food:["🍕","음식"],school:["📚","학교·과목"],season:["🌸","계절"],future:["🌟","꿈"],plan:["📆","계획"],health:["🤒","아플 때"],shop:["🛍️","쇼핑"],place:["🗺️","길 찾기"],culture:["🎎","문화"],compare:["📏","비교하기"],opinion:["💭","생각 말하기"],habit:["⏰","생활습관"],eco:["🌍","지구 지키기"]};
+const I=(g,q,ok,m,ko,e,h,f)=>({g,q,ok,m,ko,e,h,f});
+function pool0(t){const n=new Date(),d=D[n.getDay()],mo=M[n.getMonth()],lv=S.level,R=a=>a[Math.floor(Math.random()*a.length)],ML=M.map(x=>x.toLowerCase()).join("|");
+const L={feel:"fine|good|great|happy|okay|ok|alright|all right|so so|not bad|bad|sad|tired|hungry|sleepy|angry|sick|excited|terrible|awesome|fantastic|wonderful|nice|well|super|better|lonely|bored|scared|nervous|worried|busy|thirsty|cool|pretty good|very good",
+food:"pizza|chicken|rice|noodle|noodles|bread|apple|banana|cake|ice cream|hamburger|spaghetti|kimchi|fruit|milk|salad|tteokbokki|sandwich|cookie|cookies|steak|sushi|bulgogi|fast food|vegetables|egg|meat|fish|soup|juice|candy|chocolate|strawberry|grape|watermelon|orange|french fries|ramen",
+subj:"korean|english|music|math|p e|pe|science|art|social|social studies|moral|practical|computer|history",
+job:"teacher|doctor|singer|scientist|chef|cook|pilot|artist|police|police officer|youtuber|player|designer|writer|nurse|farmer|dancer|vet|actor|engineer|programmer|firefighter|dentist|president|astronaut|baker|musician|model|lawyer|judge|librarian|driver|author|robot|athlete|streamer|animator|coach",
+sport:"soccer|baseball|basketball|swimming|taekwondo|tennis|badminton|volleyball|jump rope|running|bike|biking|skating|ski|skiing|dodgeball|table tennis|golf|yoga|hiking|exercise|dance|dancing|cycling",
+wx:"sunny|cloudy|rainy|snowy|windy|hot|cold|warm|cool|foggy|rain|snow|clear|nice|good|bad|humid|stormy|chilly|freezing",
+yn:"yes|no|yeah|yep|sure|nope|not really|of course|i do|i don't|i can|i can't|i am|i'm not|maybe|sometimes"};
+const O=R([["apple","apples","🍎"],["star","stars","⭐"],["cat","cats","🐱"],["ball","balls","⚽"],["book","books","📘"]]),c=1+Math.floor(Math.random()*(lv<4?5:lv<7?10:20));
+const SE=R([["spring","ride a bike","🚲","🌸"],["summer","go swimming","🏊","☀️"],["fall","go hiking","🥾","🍂"],["winter","make a snowman","⛄","❄️"]]);
+const PL=[["bank","🏦"],["hospital","🏥"],["library","📚"],["park","🌳"],["restaurant","🍽️"],["flower shop","💐"],["bookstore","📖"],["museum","🏛️"],["police station","🚓"],["city hall","🏢"],["subway station","🚇"]],a=R(PL);let b=R(PL);while(b==a)b=R(PL);
+const AC=R([["dancing","🕺"],["swimming","🏊"],["reading","📖"],["eating","🍜"],["running","🏃"],["singing","🎤"],["sleeping","😴"],["cooking","🍳"]]);
+const SH=R([["shoes","👟"],["gloves","🧤"],["socks","🧦"],["sunglasses","🕶️"]]),PR=R([[900,"nine hundred"],[1000,"one thousand"],[5000,"five thousand"],[10000,"ten thousand"],[20000,"twenty thousand"],[30000,"thirty thousand"]]);
+const HB=R([["brush your teeth","🪥"],["wash your hands","🧼"],["eat vegetables","🥦"],["work out","🏃"],["get up early","⏰"],["eat breakfast","🍳"]]),TM=R(["tonight","tomorrow","this afternoon","this weekend","next week"]);
+const CP=R([["Which is bigger, Canada or Korea?","canada|bigger","Canada is bigger than Korea.","🌎"],["Who is faster, a rabbit or a bear?","rabbit|faster","The rabbit is faster than the bear.","🐇"],["Which is heavier, an elephant or a bear?","elephant|heavier","The elephant is heavier than the bear.","🐘"],["Which is longer, the Nile River or the Amazon River?","nile|longer","The Nile River is longer than the Amazon River.","🌊"],["Which is taller, a giraffe or a rabbit?","giraffe|taller","The giraffe is taller than the rabbit.","🦒"]]);
+const OP=R([["fast food","🍔","I think it's not healthy. / I think it's bad. / I think it's delicious.","healthy|bad|good|delicious|expensive|cheap|fun|boring|cool|difficult|easy|useful|cute|think|not"],["English","🔤","I think it's fun. / I think it's difficult. / I think it's easy.","healthy|bad|good|delicious|expensive|cheap|fun|boring|cool|difficult|easy|useful|cute|think|not"],["having a phone","📱","I think it's useful. / I think it's fun. / I don't think so.","useful|bad|good|fun|boring|cool|difficult|easy|think|not|so"],["cooking","🍳","I think it's fun. / I think it's difficult. / I think so, too.","fun|boring|cool|difficult|easy|think|good|bad|so|not"]]);
+const A={
+hello:[I(3,"Hello! How are you?",L.feel,"I'm good. / I'm so-so. / I'm fine, thank you. / I'm great!","안녕! 어떻게 지내?","👋","good, fine, so-so, great, tired","i'm|i am|i feel|it's"),
+I(4,"Hi! How's it going?",L.feel+"|going|not much|nothing","Pretty good. / Not bad. / I'm okay. / Great!","잘 지내고 있어?","🙌","good, not bad, okay, great","i'm|i am|it's"),
+I(4,"Nice to meet you!","nice|meet|too|you|glad|pleased|hello|hi","Nice to meet you, too. / Glad to meet you, too.","만나서 반가워!","🤝","Nice to meet you, too."),
+I(5,"How was your day?",L.feel+"|fun|busy|long|boring","It was great. / It was so-so. / It was fun.","오늘 하루 어땠어?","🌤️","good, fun, so-so, tired","it was|it's|i had")],
+me:[I(3,"What's your name?",".+","My name is Minsu. / I'm Minsu. / I am Minsu.","이름이 뭐야?","🏷️","My name is ..."),
+I(3,"Where are you from?","from|korea|korean|seoul|daejeon|busan|incheon|daegu|gwangju|ulsan|live|i'm|i am","I'm from Korea. / I'm from Daejeon.","어디에서 왔어?","🌏","I'm from ..."),
+I(3,"How old are you?","old|\\d+|nine|ten|eleven|twelve|thirteen|years","I'm twelve years old. / I'm twelve.","몇 살이야?","🎂","I'm ... years old"),
+I(4,"Can you swim?","yes|no|can|can't|cannot|swim|sure|a little|not really","Yes, I can. / No, I can't. / A little.","수영할 수 있어?","🏊","Yes, I can. / No, I can't."),
+I(6,"What grade are you in?","first|second|third|fourth|fifth|sixth|grade|1st|2nd|3rd|4th|5th|6th|\\d","I'm in the sixth grade.","몇 학년이니?","🏫","first, second, third ... sixth","i'm|i am"),
+I(6,"Where do you live?","live|in|daejeon|korea|seoul|busan|apartment|house|near","I live in Daejeon, Korea.","어디에 살아?","🏠","I live in ...","i live"),
+I(6,"Where is your classroom?","floor|first|second|third|fourth|fifth|on|classroom|it's|next to|near","It's on the third floor. / It's next to the library.","너의 교실은 어디야?","🏫","It's on the ... floor.","it's|it is")],
+date:[I(3,"What day is it today?",d.toLowerCase()+"|today|it's","It's "+d+". / Today is "+d+".","오늘 무슨 요일이야?","📅","Sunday, Monday, Tuesday..."),
+I(4,"What's the date today?",mo.toLowerCase()+"|"+n.getDate()+"|date|it's","It's "+mo+" "+n.getDate()+".","오늘 며칠이야?","🗓️",M.join(", ")),
+I(4,"What day is it tomorrow?",D[(n.getDay()+1)%7].toLowerCase()+"|tomorrow|it's","It's "+D[(n.getDay()+1)%7]+". / Tomorrow is "+D[(n.getDay()+1)%7]+".","내일은 무슨 요일이야?","📆","Sunday, Monday, Tuesday..."),
+I(4,"What day was it yesterday?",D[(n.getDay()+6)%7].toLowerCase()+"|yesterday|it was","It was "+D[(n.getDay()+6)%7]+". / Yesterday was "+D[(n.getDay()+6)%7]+".","어제는 무슨 요일이었어?","📆","Sunday, Monday, Tuesday..."),
+I(5,"What month is it?",mo.toLowerCase()+"|it's","It's "+mo+".","지금 몇 월이야?","🗓️","January, February..."),
+I(6,"When is your birthday?",ML+"|\\d+|birthday|on","My birthday is on July 1st. / It's July 1st.","생일이 언제니?","🎂","January, February, March..."),
+I(6,"When is the school festival?",ML+"|\\d+|tomorrow|next|it's|on|week|day|know|don't","It's on October 4th. / It's tomorrow.","학교 축제가 언제야?","🎪","It's on October 4th.")],
+weather:[I(3,"How's the weather today?",L.wx,"It's sunny. / It's cloudy and cool. / It's windy.","오늘 날씨 어때?","⛅","sunny, rainy, windy, cold","it's|it is"),
+I(4,"What's the weather like in winter?","cold|snow|snowy|freez|chilly|windy|cool","It's cold and snowy.","겨울 날씨는 어때?","❄️","cold, snowy","it's"),
+I(5,"Do you like rainy days?",L.yn+"|like|love|hate|don't","Yes, I do. / No, I don't. / Not really.","비 오는 날 좋아해?","🌧️","Yes, I do. / No, I don't.")],
+feel:[I(3,"How do you feel today?",L.feel,"I feel happy. / I'm good. / I'm so-so. / I'm tired.","오늘 기분 어때?","😊","happy, sad, tired, so-so","i feel|i'm|i am"),
+I(4,"Are you hungry?",L.yn+"|hungry|am|not|little|very","Yes, I am. / No, I'm not. / A little.","배고파?","🍽️","Yes, I am. / No, I'm not."),
+I(5,"Why are you tired?","because|tired|late|homework|study|game|sleep|slept|played|up|busy|exam|test|work|soccer","Because I studied late. / Because I played soccer.","왜 피곤해?","😴","Because ...","because|i ")],
+num:[I(3,"How many "+O[1]+" do you see?",NW[c]+"|"+c,"I see "+NW[c]+" "+(c==1?O[0]:O[1])+". / "+NW[c][0].toUpperCase()+NW[c].slice(1)+".","몇 개가 보여?",O[2].repeat(c),"one, two, three...")],
+food:[I(3,"What food do you like?","like|love|"+L.food,"I like pizza. / I love chicken. / I like noodles.","무슨 음식을 좋아해?","🍕","I like ...","i like|i love|i eat"),
+I(4,"Do you like carrots?",L.yn+"|like|love|hate|don't|do","Yes, I do. / No, I don't. / Not really.","당근 좋아해?","🥕","Yes, I do. / No, I don't."),
+I(4,"What's your favorite food?","favorite|"+L.food,"My favorite food is pizza. / I like chicken best.","제일 좋아하는 음식은?","🍔","My favorite food is ...","my favorite|it's|i like"),
+I(5,"What would you like to eat?","would|like|want|please|"+L.food,"I'd like some pizza, please. / I want chicken.","뭐 먹고 싶어?","🍽️","I'd like ...","i'd|i would|i want|i'll|can i have|may i have")],
+school:[I(3,"Do you like English?",L.yn+"|like|love|fun|a little|sometimes|so so","Yes, I do. / No, I don't. / A little.","영어 좋아해?","🔤","Yes, I do. / No, I don't."),
+I(4,"What's your favorite subject?","favorite|"+L.subj,"My favorite subject is English. / I like math.","제일 좋아하는 과목은?","📚","Korean, English, music, math, P.E., science, art","my favorite|i like|i love"),
+I(5,"Why do you like it?","because|fun|easy|interesting|like|good|cool|teacher|exciting|useful|love","Because it's fun. / Because it's easy.","왜 좋아해?","💡","Because it's fun.","because|it's|it is|i can"),
+I(5,"What do you have on Monday?",L.subj+"|have|monday","I have English and math.","월요일에 무슨 수업이 있어?","🗓️","I have ...","i have")],
+season:[I(5,"What season do you like?","spring|summer|fall|autumn|winter|like|favorite","I like spring. / I like summer.","어떤 계절을 좋아해?","🌸","spring, summer, fall, winter","i like|my favorite"),
+I(5,"Why do you like "+SE[0]+"?","because|can|swim|swimming|hiking|hike|bike|ride|snowman|ski|skiing|snow|leaves|flower|flowers|beach|camping|cool|warm|hot|cold|fun|play|go","Because I can "+SE[1]+".","왜 "+SE[0]+"이(가) 좋아?",SE[3]+SE[2],"Because I can ...","because|i can|it's"),
+I(5,"What can you do in winter?","ski|skiing|skate|snow|sled|can|snowman|go|make|play","I can make a snowman. / I can go skiing.","겨울에 뭘 할 수 있어?","⛷️","go skiing, make a snowman","i can")],
+future:[I(6,"What do you want to be?","want|be|"+L.job,"I want to be a pilot. / I want to be a doctor. / I want to be a writer.","너는 무엇이 되고 싶니?","🌟","pilot, doctor, writer, cook, scientist, designer","i want|i'd like|i will|i'm going")  ,
+I(6,"What do you want to do in the future?","want|help|travel|write|make|design|cook|study|learn|become|be|teach|work","I want to travel around the world. / I want to help sick people.","미래에 뭘 하고 싶어?","🌏","help, travel, write, make, design","i want"),
+I(6,"Do you want to be a doctor?",L.yn+"|want|doctor|not","Yes, I do. / No, I don't. / Maybe.","의사가 되고 싶니?","🩺","Yes, I do. / No, I don't.")],
+plan:[I(6,"What are you going to do "+TM+"?","going|i'm|will|play|watch|visit|stay|write|make|join|go|read|study|eat|have|do|meet|sleep|help|cook|learn|clean|ride|see|buy|nothing","I'm going to play soccer. / I'm going to watch a movie. / I'm going to stay home.","너는 "+TM+"에 뭘 할 예정이니?","📆","play, watch, visit, have, stay, make","going to|i will|i'll"),
+I(6,"What club are you going to join?","join|club|soccer|swimming|art|music|going|baseball|dance|science|basketball|book|reading|robot|coding","I'm going to join a soccer club. / I'm going to join a swimming club.","어떤 동아리에 가입할 거니?","🏅","join, soccer, swimming","going to|i will"),
+I(6,"What did you do yesterday?","played|watched|went|studied|ate|read|visited|did|had|was|stayed|met|slept|helped|cooked|made|wrote|nothing","I played soccer. / I watched TV. / I studied English.","어제 뭐 했어?","⏪","played, watched, went, studied","i "),
+I(6,"Where did you go last weekend?","went|park|zoo|museum|home|school|mall|beach|grandmother|grandma|church|library|movie|stay|stayed|mountain|nowhere","I went to the park. / I stayed home.","지난 주말에 어디 갔어?","🗺️","I went to ...","i went|i stayed")],
+health:[I(6,"What's wrong?","have|headache|stomachache|toothache|cold|fever|runny nose|bad tooth|sick|hurt|ache|pain|tired|fine","I have a headache. / I have a cold. / I have a fever.","무슨 일이 있니?","🤒","headache, toothache, cold, fever, stomachache, runny nose","i have|my "),
+I(6,"I have a fever. What should I do?","take|medicine|rest|drink|water|go|bed|early|sleep|doctor|hospital|should|get|stay","Take some medicine. / Get some rest. / Drink warm water. / Go to bed early.","열이 나요. 어떻게 해야 할까요?","🌡️","take medicine, get some rest, drink warm water, go to bed early"),
+I(6,"I have a bad tooth. What should I do?","dentist|doctor|hospital|brush|don't|sweets|candy|take|care|check|go|see|should|medicine","Go to the dentist. / Don't eat too many sweets. / Take care.","충치가 있어요. 어떻게 해야 할까요?","🦷","go to the dentist, don't eat sweets, take care")],
+shop:[I(6,"How much are these "+SH[0]+"?",PR[1]+"|"+PR[0]+"|won|one|wan|want|\\d+|thousands?|hundreds?|nine|ten|twenty|thirty|five|they|it's","They are "+PR[1]+" won.","이 "+SH[0]+"은(는) 얼마인가요?",SH[1],"nine hundred, one thousand, ten thousand won","they're|they are|it's"),
+I(6,"May I help you?","yes|please|i want|i need|look|buy|sunglasses|shoes|gloves|socks|how much|can i|i'd like|just looking|no","Yes, please. I want to buy sunglasses. / I'm looking for gloves.","도와드릴까요?","🛍️","Yes, please. / I want ... / I'm looking for ...","i want|i need|i'm looking|i'd like"),
+I(6,"How about these "+SH[0]+"?","yes|no|i'll take|take|good|nice|cute|too|expensive|cheap|like|great|thank|cool|try|how much","I'll take them. / Can I try these on? / No, thank you.","이 "+SH[0]+"은(는) 어때요?","🛒","I'll take them. / Can I try these on?","i'll|can i")],
+place:[I(5,"Where is the "+a[0]+"?","next to|on your|left|right|straight|near|it's|turn|go|between|in front|behind|there|corner|block|"+b[0],"It's next to the "+b[0]+". / It's on your left. / It's on your right.","「"+a[0]+"」은(는) 어디에 있나요?",a[1]+"➡️"+b[1],"next to, left, right, straight, turn","it's|it is"),
+I(6,"How can I get to the "+a[0]+"?","take|bus|subway|get off|turn|straight|left|right|go|walk|line|number|near|block","Go straight and turn right. / Take bus number 16 and get off at the park.","「"+a[0]+"」에 어떻게 가나요?",a[1]+"🚌","go straight, turn right, take, get off")],
+culture:[I(6,"Do you know anything about Korea?","yes|no|know|idea|korean|kimchi|hanbok|taekwondo|k pop|dance|food|palace|it's|about","Yes, I know about it. / I have no idea.","한국에 대해 뭔가 알고 있니?","🇰🇷","I know about it. / I have no idea.","i "),
+I(6,"What is he doing?",AC[0]+"|ing","He is "+AC[0]+". / He's "+AC[0]+".","그는 무엇을 하고 있니?",AC[1],"dancing, swimming, reading, eating","he is|he's")],
+compare:[I(6,CP[0],CP[1],CP[2],"비교해서 대답해 보세요","📏","bigger, faster, heavier, longer, taller + than"),
+I(6,"Are you stronger than me?",L.yn+"|strong|stronger|than","Yes, I am. / No, I'm not. / I'm stronger than you.","너는 나보다 힘이 세니?","💪","stronger than")],
+opinion:[I(6,"What do you think about "+OP[0]+"?",OP[3],OP[2],"「"+OP[0]+"」에 대해 어떻게 생각해?",OP[1],"boring, fun, expensive, cheap, cool, difficult, easy, cute, healthy, useful","i think|it's|it is"),
+I(6,"Is having a pet good?",L.yn+"|good|bad|think|fun|pet|so","I think so, too. / I don't think so. / Yes, it's good.","애완동물을 키우는 건 좋을까?","🐶","I think so. / I don't think so.")],
+habit:[I(6,"How often do you "+HB[0]+"?","once|twice|times|day|week|every|always|usually|often|sometimes|never|\\d+|three|four|two|one","Twice a day. / Three times a week. / Once a day.","얼마나 자주 "+HB[0]+"?",HB[1],"once, twice, three times + a day/week"),
+I(6,"What time do you usually go to bed?","at|o'clock|\\d+|nine|ten|eleven|twelve|pm|usually|late|early","I usually go to bed at ten. / At nine thirty.","보통 몇 시에 자니?","🛏️","I usually go to bed at ...","i usually|i go"),
+I(6,"What's your favorite sport?","favorite|"+L.sport,"My favorite sport is soccer. / I like swimming.","가장 좋아하는 운동은 뭐야?","⚽","soccer, baseball, swimming, taekwondo","my favorite|i like")],
+eco:[I(6,"What can you do for the Earth?","save|recycle|reuse|turn off|pick up|plant|ride|use|water|trash|lights|bike|eco|can|should|how about","I can recycle cans and bottles. / We should save water. / I can pick up trash.","지구를 위해 무엇을 할 수 있니?","🌍","recycle, reuse, plant trees, save water, turn off","i can|we should|i will|i'll"),
+I(6,"How about turning off the lights?","good idea|great|yes|ok|sure|that's|let's|idea|nice|ok","That's a good idea. / Great! / Let's do it.","불을 끄는 게 어때?","💡","That's a good idea."),
+I(6,"What do you want to do first?","first|i want|recycle|plant|turn off|pick up|use|reuse|save","I want to plant trees first. / I want to pick up trash first.","먼저 뭘 하고 싶니?","🌳","I want to ... first.","i want|let's")]};
+return t=="*"?Object.values(A).flat():A[t]}
+function avail(t){return pool(t).some(x=>x.g<=S.grade)}
+const EXTRA0=[["school", "What grade are you in?", "grade|first|second|third|fourth|fifth|sixth|\\\\d", "I'm in the sixth grade.", "너는 몇 학년이니?", "🏫", "I'm in the ... grade."], ["school", "Where is the teachers' room?", "floor|second|first|third|\\\\d|it's|on", "It's on the second floor.", "교무실은 어디에 있어요?", "🏢", "It's on the ... floor."], ["future", "What do you want to be?", "want|doctor|pilot|writer|cook|teacher|singer|player|police|scientist|chef|artist|be", "I want to be a doctor.", "너는 무엇이 되고 싶니?", "🌟", "I want to be a ..."], ["future", "Why do you want to be a doctor?", "help|because|sick|people", "I want to help sick people.", "왜 의사가 되고 싶니?", "🩺", "I want to help ..."], ["health", "What's the matter?", "have|headache|toothache|stomachache|cold|fever|runny|sick|hurt", "I have a stomachache.", "어디가 아프니?", "🤒", "I have a ..."], ["health", "Do you have a fever?", "yes|no|have|fever|do|don't", "Yes, I do. / No, I don't.", "열이 나니?", "🌡️", "Yes, I do. / No, I don't."], ["date", "When is the field trip?", "\\\\d|ML", "It's on March 9th.", "소풍은 언제니?", "🚌", "It's on (month) (day)."], ["date", "When is Sports day?", "\\\\d|ML", "Sports day is on June 10th.", "체육대회는 언제니?", "🏃", "... is on (month) (day)."], ["shop", "May I help you?", "want|need|buy|looking|yes|please|shoes|sunglasses|hat|cap", "I want to buy shoes.", "도와드릴까요?", "🛍️", "I want to buy ..."], ["shop", "How about these?", "take|will|like|nice|good|yes|no|too|expensive|cheap|thank", "I will take them.", "이건 어때요?", "👟", "I will take them."], ["culture", "Do you know anything about it?", "know|yes|no|idea|it's|korean|dance", "Yes, I know about it. It's a Korean dance.", "그것에 대해 아니?", "💃", "Yes, I know about it."], ["culture", "What is it?", "korean|chinese|vietnamese|japanese|dance|toy|hat|it's", "It's a Vietnamese hat.", "그것은 무엇이니?", "👒", "It's a (country) ..."], ["place", "How can I get to the museum?", "take|subway|bus|line|walk|get off|go|turn|straight", "Take subway line 2.", "박물관에 어떻게 가요?", "🏛️", "Take subway line ..."], ["place", "How can I get to the bookstore?", "take|subway|bus|line|walk|get off|go|turn|straight", "Take bus number 5.", "서점에 어떻게 가요?", "📚", "Take ..."], ["compare", "Which is taller, a giraffe or a rabbit?", "giraffe|taller", "The giraffe is taller than the rabbit.", "어느 것이 더 키가 크니?", "🦒", "The ... is taller."], ["compare", "Which is heavier, an elephant or a bear?", "elephant|heavier", "The elephant is heavier than the bear.", "어느 것이 더 무겁니?", "🐘", "The ... is heavier."], ["compare", "Which is longer, the Nile River or the Amazon River?", "nile|longer", "The Nile River is longer than the Amazon River.", "어느 강이 더 길어?", "🌊", "The ... is longer."], ["compare", "Which is bigger, Canada or Australia?", "canada|bigger", "Canada is bigger than Australia.", "어느 나라가 더 크니?", "🌏", "... is bigger."], ["opinion", "What do you think about this movie?", "think|boring|fun|cool|interesting|looks|good|nice|great", "I think it's fun.", "이 영화 어떻게 생각해?", "🎬", "I think it's ..."], ["opinion", "Do you think it's expensive?", "yes|no|think|expensive|cheap", "I think it's cheap.", "그게 비싸다고 생각하니?", "💰", "I think it's ..."], ["habit", "How often do you brush your teeth?", "once|twice|times|day|week|every|three", "Three times a day.", "얼마나 자주 이를 닦니?", "🪥", "Three times a day."], ["habit", "How often do you work out?", "once|twice|times|day|week|every|never", "Twice a week.", "얼마나 자주 운동하니?", "🏋️", "Twice a week."], ["habit", "How often do you eat vegetables?", "once|twice|times|day|week|every|three", "Once a day.", "얼마나 자주 채소를 먹니?", "🥦", "Once a day."], ["eco", "How about turning off the lights?", "good|great|ok|okay|sure|yes|idea|sounds|let's", "That's a good idea.", "불을 끄는 게 어때?", "💡", "That's a good idea."], ["eco", "What do you want to do first?", "want|plant|pick|recycle|turn|trash|water|lights|trees|cans", "I want to pick up trash.", "먼저 무엇을 하고 싶니?", "♻️", "I want to ..."], ["plan", "What are you going to do this weekend?", "going to|i'm|play|visit|watch|stay|have|make|join|write", "I'm going to visit my aunt.", "이번 주말에 무엇을 할 거니?", "📅", "I'm going to ..."], ["plan", "What are you going to do after school?", "going to|i'm|play|visit|watch|stay|have|make|join|write", "I'm going to play the violin.", "방과 후에 무엇을 할 거니?", "🎻", "I'm going to ..."], ["plan", "What are you going to do on your birthday?", "going to|i'm|have|party|dinner|make|cake", "I'm going to have a party.", "생일에 무엇을 할 거니?", "🎂", "I'm going to ..."]];
+const ML2=M.map(x=>x.toLowerCase()).join("|"),EXTRA={};
+EXTRA0.forEach(a=>{const ok=a[2].replace(/\bML\b/,ML2);(EXTRA[a[0]]=EXTRA[a[0]]||[]).push(I(6,a[1],ok,a[3],a[4],a[5],a[6]))});
+function pool(t){const b=pool0(t),have=b.map(x=>x.q);return b.concat((EXTRA[t]||[]).filter(x=>!have.includes(x.q)))}
+const MAXL=()=>({3:6,4:8,5:10,6:12})[S.grade]||10;
+let S={name:"",cls:"",grade:6,level:1,streak:0,xp:0,topic:"*",cur:null,tries:0,mode:"q"},P={},SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
+try{P=JSON.parse(localStorage.getItem("rf1")||"{}")}catch(e){}
+const key=()=>$("gr").value+"-"+$("cl").value.trim()+"-"+$("nm").value.trim();
+function save(){try{P[key()]={level:S.level,xp:S.xp};localStorage.setItem("rf1",JSON.stringify(P))}catch(e){}}
+for(let i=1;i<=10;i++)$("lv").add(new Option("Lv."+i,i));
+function look(){const p=P[key()];if(p)$("lv").value=p.level}
+["nm","cl","gr"].forEach(i=>$(i).addEventListener("input",look));
+function mkTopics(){S.grade=+$("gr").value;if(S.topic!="*"&&!avail(S.topic))S.topic="*";const b=[["*","🎲","자연스럽게 이어서"],...Object.keys(T).filter(avail).map(k=>[k,T[k][0],T[k][1]])];
+$("tp").innerHTML="";b.forEach(([k,e,n])=>{const x=document.createElement("button");x.className="g"+(S.topic==k?" on":"");x.textContent=e+" "+n;x.onclick=()=>{S.topic=k;mkTopics()};$("tp").appendChild(x)})}
+$("gr").addEventListener("change",mkTopics);mkTopics();
+try{const l=localStorage.getItem("rf1last");if(l){const o=JSON.parse(l);$("nm").value=o.n||"";$("cl").value=o.c||"";$("gr").value=o.g||6;mkTopics();look()}}catch(e){}
+function say(t,cb){const f=()=>{$("stage").classList.remove("talk");cb&&cb()};if(!window.speechSynthesis){cb&&setTimeout(cb,800);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;u.onstart=()=>$("stage").classList.add("talk");u.onend=f;u.onerror=f;speechSynthesis.speak(u)}
+function mood(c){const s=$("stage");s.classList.remove("happy");void s.offsetWidth;if(c)s.classList.add(c)}
+function gate(t){const mg=Math.min(S.grade,S.level/MAXL()<.34?Math.max(3,S.grade-1):S.grade);let l=pool(t).filter(x=>x.g<=mg);if(!l.length)l=pool(t).filter(x=>x.g<=S.grade);return l}
+function render(){const c=S.cur,lv=S.level;const f=lv/MAXL();$("rb").innerHTML=c.q.replace(/\b(who|what|where|when|how|why|which)\b/gi,"<b>$1</b>");$("ko").textContent=f<.8?c.ko:"";$("sc").textContent=c.e;$("sc").style.animation="none";void $("sc").offsetWidth;$("sc").style.animation="";$("hint").textContent=f>=.4&&f<.8?"💡 "+c.h:"";$("me").textContent="";$("chips").innerHTML="";
+if(lv<=3)c.m.split(" / ").forEach(m=>{const b=document.createElement("button");b.className="g";b.textContent=m;b.onclick=()=>handle(m);$("chips").appendChild(b)})}
+const NEXT={hello:["me","feel"],me:["feel","school"],feel:["weather","food"],weather:["season","date"],date:["plan","school"],num:["shop","food"],food:["habit","shop"],school:["future","opinion"],season:["weather","plan"],future:["plan","school"],plan:["place","eco"],health:["habit","feel"],shop:["food","place"],place:["culture","plan"],culture:["compare","opinion"],compare:["opinion","num"],opinion:["school","habit"],habit:["health","food"],eco:["opinion","plan"]},
+TR={me:"Let's talk about you!",feel:"Let's talk about feelings.",weather:"Let's talk about the weather.",date:"Let's talk about days and dates.",food:"I'm hungry! Let's talk about food.",school:"Let's talk about school.",season:"Let's talk about seasons.",future:"Let's talk about your dream.",plan:"Let's talk about your plans.",health:"Let's talk about health.",shop:"Let's go shopping!",place:"Let's find some places.",culture:"Let's talk about culture.",compare:"Let's compare things!",opinion:"I want to hear your ideas.",habit:"Let's talk about habits.",eco:"Let's talk about the Earth.",num:"Let's count!"},
+CN=["By the way,","Next,","Okay!","Now,"];
+function ask(){if(S.stopped)return;S.mode="q";S.tries=0;S.fails=0;$("nx").classList.add("hide");let tr="";const R=a=>a[Math.floor(Math.random()*a.length)];
+if(!S.t){S.t=S.topic=="*"?(S.greeted?"me":"hello"):S.topic;S.n=0;S.hist=[S.t];S.recent=[]}
+const lim=Math.min(S.t=="hello"?2:3,gate(S.t).length);
+if($("flow").checked&&S.n>=lim){const ok=k=>k!=S.t&&!(S.greeted&&k=="hello"&&S.topic=="*")&&gate(k).length&&!S.hist.slice(-4).includes(k)&&gate(k).some(x=>x.g<=S.grade);let c=S.force&&ok(S.force)?[S.force]:(NEXT[S.t]||[]).filter(ok);S.force=null;if(!c.length)c=Object.keys(T).filter(ok);if(c.length){S.t=R(c);S.n=0;S.hist.push(S.t);tr=R(CN)+" "+TR[S.t]}}
+let l=gate(S.t).filter(x=>!S.recent.includes(x.q));if(!l.length){l=gate(S.t);S.recent=[]}
+if(S.t=="hello")S.greeted=true;S.cur=nxtQ(l,R);S.recent.push(S.cur.q);S.n++;render();$("tb").textContent=(tr?"🔄 ":"")+T[S.t][0]+" "+T[S.t][1]+(tr?" 이야기로 넘어가요!":"");say((tr?tr+" ":"")+S.cur.q)}
+function nxtQ(l,R){S.since=(S.since||0)+1;if(S.redo&&S.redo.length&&S.since>=3){const c=S.redo.shift(),es=pool(S.t).map(x=>x.e).filter(e=>e!=c.e);S.since=0;return Object.assign({},c,{e:es.length?R(es):c.e})}const own=l.filter(x=>x.g==S.grade);return own.length&&Math.random()<(S.grade==3?.9:.7)?R(own):R(l)}
+function finish(){save();const s=Math.round((Date.now()-S.t0)/1000),l=$("lu");l.innerHTML="🏆 Congratulations!<br><small>You did great!<br>You are good at talking.<br>You become my real friend.</small><br><br><small>대화 점수 "+(S.xp-S.xp0)+"점 · 걸린 시간 "+Math.floor(s/60)+"분 "+s%60+"초</small><br><br><button id='fin'>처음으로</button>";l.style.display="flex";mood("happy");say("Congratulations! You did great! You are good at talking. You become my real friend.");$("fin").onclick=()=>{l.style.display="none";$("back").onclick()}}
+function hud(){$("who").textContent="🙂 "+S.name;$("lvl").textContent="Lv."+S.level;$("bar").firstChild.style.width=S.streak*20+"%"}
+function teach(){S.mode="r";const c=S.cur;$("hint").textContent="";$("rb").textContent=m1(c);$("ko").textContent="따라 말해 보세요! 🎤 ("+c.ko+")";$("chips").innerHTML="";say("In English, you can say: "+m1(c)+". Repeat after me.",()=>say(m1(c)))}
+function fail(){S.fails=(S.fails||0)+1;if(S.fails>=3){$("nx").classList.remove("hide");$("hint").textContent="괜찮아요! 아래 '다음 문제로' 버튼을 눌러 넘어가요 👇"}}
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/(\d),(?=\d)/g,"$1").replace(/-/g," ").replace(/[.,!?]/g," ").replace(/\bim\b/g,"i'm").replace(/\s+/g," ").trim();
+const okQ=(c,t)=>new RegExp("(^|[^a-z])(?:"+c.ok+")([^a-z]|$)","i").test(t)||!!(c.f&&new RegExp(c.f,"i").test(t)),m1=c=>c.m.split(" / ")[0];
+function handle(raw){if(S.stopped)return;let a=(Array.isArray(raw)?raw:[raw]).map(x=>(x||"").trim()).filter(Boolean);if(!a.length)return;const c=S.cur;let r=a[0];if(S.mode!="r"&&!/[가-힣]/.test(r)){const f=a.find(x=>okQ(c,norm(x)));if(f)r=f}
+$("me").textContent="🗣️ "+r;const t=norm(r);if(/[가-힣]/.test(r))return teach();
+if(S.mode=="r"){const h=Math.max(...c.m.split(" / ").map(v=>{const w=norm(v).split(" ");return w.filter(x=>t.includes(x)).length/w.length}));if(h>=.5){mood("happy");say("Great job!",()=>setTimeout(ask,500))}else{fail();say(S.fails>=3?"That's okay. Press the next button.":"Try again. "+m1(c))};return}
+if(okQ(c,t)){S.xp++;S.streak++;mood("happy");let w=["Great!","Awesome!","Good job!","Wonderful!"][S.xp%4];if(S.t=="feel"||S.t=="health"){if(/\b(sick|ill|sad|tired|angry|hurt|bad|headache|toothache|stomachache|fever|cold)\b/.test(t))w="That's too bad. I hope you feel better soon.";else if(/\bhungry\b/.test(t)){w="Oh, you're hungry! Let's talk about food.";S.force="food";S.n=99}}$("ko").textContent="👍 이런 말도 할 수 있어요: "+c.m;
+if(S.streak>=5&&S.level<MAXL()){S.level++;S.streak=0;save();hud();levelup();return}
+if(S.streak>=5&&S.level>=MAXL()){finish();return}
+save();hud();say(w+" "+(t.split(" ").length<3&&c.q.length>20?"Can you say a full sentence? "+m1(c):""),()=>setTimeout(ask,t.split(" ").length<3?3200:2200))}
+else{S.streak=0;hud();S.tries++;fail();S.redo=S.redo||[];if(S.tries==1&&!S.redo.some(x=>x.q==c.q))S.redo.push(c);if(S.tries>=2)teach();else{$("hint").textContent="💡 "+c.h;say("Nice try! Try again.")}}}
+function levelup(){const l=$("lu");l.innerHTML="🎉 LEVEL UP!<br>Lv."+S.level+" ⭐";l.style.display="flex";say("Level up! You are level "+S.level,()=>{l.style.display="none";ask()});setTimeout(()=>l.style.display="none",3500)}
+function listen(lang){if(!SR){$("me").textContent="이 브라우저는 음성인식이 안 돼요. 글자로 대답해 보세요!";return}if(window.speechSynthesis)speechSynthesis.cancel();try{rec&&rec.abort()}catch(e){}rec=new SR();rec.lang=lang;rec.interimResults=false;rec.maxAlternatives=3;$("stage").classList.add("listen");$("me").textContent="👂 듣고 있어요...";
+rec.onresult=e=>{if(lang=="ko-KR"){$("me").textContent="🗣️ "+e.results[0][0].transcript;teach()}else handle(Array.from(e.results[0]).map(x=>x.transcript))};rec.onerror=()=>{$("me").textContent="잘 못 들었어요. 다시 눌러 주세요 🎤"};rec.onend=()=>$("stage").classList.remove("listen");rec.start()}
+$("mic").onclick=()=>listen("en-US");$("kmic").onclick=()=>listen("ko-KR");$("idk").onclick=teach;$("nx").onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();try{rec&&rec.abort()}catch(e){}$("me").textContent="";ask()};$("rep").onclick=()=>say(S.mode=="r"?m1(S.cur):S.cur.q);
+$("hb").onclick=()=>{$("hint").textContent="💡 "+S.cur.h;$("ko").textContent=S.cur.ko};
+$("send").onclick=()=>{handle($("tx").value);$("tx").value=""};$("tx").addEventListener("keydown",e=>{if(e.key=="Enter")$("send").click()});
+function fillLv(){const m=({3:6,4:8,5:10,6:12})[+$("gr").value]||10,v=+$("lv").value||1;$("lv").innerHTML="";for(let i=1;i<=m;i++)$("lv").add(new Option("레벨 "+i,i));$("lv").value=Math.min(v,m)}
+$("gr").addEventListener("change",()=>{fillLv();look()});fillLv();look();
+$("big").onclick=()=>{S.stopped=false;const n=$("nm").value.trim();if(!n){$("nm").focus();return}S.name=n;S.cls=$("cl").value.trim();S.grade=+$("gr").value;S.level=+$("lv").value;S.streak=0;S.xp=(P[key()]||{}).xp||0;S.xp0=S.xp;S.t0=Date.now();S.redo=[];S.since=0;
+try{localStorage.setItem("rf1last",JSON.stringify({n:S.name,c:S.cls,g:S.grade}))}catch(e){}save();S.cur=null;S.t=null;$("setup").classList.add("hide");$("chat").classList.remove("hide");hud();$("who").textContent="🙂 "+S.grade+"학년 "+S.cls+" "+S.name;
+say("Hello, "+S.name+"! I am Robo. Let's talk in English!",()=>ask())};
+$("back").onclick=()=>{S.stopped=true;if(window.speechSynthesis)speechSynthesis.cancel();try{rec&&rec.abort()}catch(e){}$("nx").classList.add("hide");$("lu").style.display="none";$("gr").value=S.grade;fillLv();$("lv").value=S.level;$("chat").classList.add("hide");$("setup").classList.remove("hide")};
+</script></body></html>
